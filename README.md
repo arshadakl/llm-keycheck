@@ -63,6 +63,14 @@ src/
 
 The type checker fails if step 2 is missed. A vendor with its own request shape gets a file in `lib/server/adapters/`.
 
+## Content and SEO
+
+- Site name, domain and creator link live in `src/lib/site.ts`. `public/robots.txt` repeats the domain, so change both.
+- Blog posts are Markdown files in `src/content/blog/`; the file name becomes the URL. The build fails if a title is not
+  30–60 characters or a description is not 120–160, the lengths search results can show.
+- Update `updatedDate` when a post changes materially. Provider APIs move, so re-check the posts now and then.
+- `BaseLayout.astro` emits canonical, Open Graph and JSON-LD tags. The sitemap is generated at build.
+
 ## Verdicts
 
 | Verdict | Meaning |
