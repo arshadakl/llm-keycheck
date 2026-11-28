@@ -1,0 +1,19 @@
+---
+import { NAV_LINKS, SITE } from '@/lib/site';
+---
+
+<footer class="border-t">
+  <div
+    class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
+  >
+    <p>
+      Built by{' '}
+      <a href={SITE.creator.url} rel="author noopener" class="font-medium text-foreground underline-offset-4 hover:underline">
+        {SITE.creator.name}
+      </a>
+    </p>
+    <nav aria-label="Footer" class="flex gap-4">
+      {NAV_LINKS.map(({ href, label }) => <a href={href} class="hover:text-foreground">{label}</a>)}
+    </nav>
+  </div>
+</footer>
