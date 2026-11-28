@@ -1,28 +1,64 @@
 ---
+import PostList from '@/components/site/PostList.astro';
 import KeyTester from '@/components/tester/KeyTester.vue';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPosts } from '@/lib/blog';
 import { PROVIDERS } from '@/lib/providers/catalog';
+import { SITE } from '@/lib/site';
+
+const posts = (await getPosts()).slice(0, 3);
+// Families worth naming are model brands people search for, not generic categories.
+const providerNames = PROVIDERS.map(({ name, family }) => {
+  const model = family.replace(' (intl.)', '');
+  return ['Open models', 'Router', name].includes(model) ? name : `${name} (${model})`;
+}).join(', ');
+const description =
+  'Check if your OpenAI, Claude, Gemini, Grok or DeepSeek API key works. List the models it can reach and send one real test message. Free, no signup.';
+
+const schema = [
+  {
+    '@type': 'WebApplication',
+    name: SITE.name,
+    url: SITE.url,
+    description,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    creator: { '@type': 'Person', name: SITE.creator.name, url: SITE.creator.url },
+  },
+];
 ---
 
-<BaseLayout title="Keycheck · Test AI API keys" description="Check whether an AI provider API key works by sending one real message.">
-  <header class="border-b">
-    <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-      <span class="font-semibold tracking-tight">Keycheck</span>
-      <span class="text-sm text-muted-foreground">{PROVIDERS.length} providers</span>
-    </div>
-  </header>
+<BaseLayout title="AI API Key Tester: OpenAI, Claude, Gemini | Keycheck" description={description} schema={schema}>
+  <div class="mb-8 max-w-xl">
+    <h1 class="text-3xl font-semibold tracking-tight text-balance">Test if your AI API key works</h1>
+    <p class="mt-2 text-muted-foreground">Pick a provider, load its models, and send one real message.</p>
+  </div>
 
-  <main class="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-    <div class="mb-8 max-w-xl">
-      <h1 class="text-3xl font-semibold tracking-tight text-balance">Find out if your API key works</h1>
-      <p class="mt-2 text-muted-foreground">Pick a provider, load its models, and send one real message.</p>
-    </div>
+  <KeyTester client:load />
 
-    <KeyTester client:load />
+  <p class="mt-6 max-w-2xl text-sm text-muted-foreground">
+    Your key passes through this app’s server to reach the provider. It is not stored or logged, and it is cleared when
+    you switch providers or reload.
+  </p>
 
-    <p class="mt-6 max-w-2xl text-sm text-muted-foreground">
-      Your key passes through this app’s server to reach the provider. It is not stored or logged, and it is cleared when
-      you switch providers or reload.
-    </p>
-  </main>
+  <div class="mt-16 grid gap-10 lg:grid-cols-2">
+    <section class="prose">
+      <h2>What the test tells you</h2>
+      <p>
+        A passing test means the key is accepted and the chosen model answered a real request. A listed model is not
+        proof of that: billing, permissions and rate limits only show up when a message is sent.
+      </p>
+      <h3>Supported providers</h3>
+      <p>{providerNames}.</p>
+    </section>
+
+    <section aria-labelledby="guides">
+      <div class="mb-4 flex items-baseline justify-between gap-4">
+        <h2 id="guides" class="text-xl font-semibold tracking-tight">API guides</h2>
+        <a href="/blog/" class="text-sm text-muted-foreground hover:text-foreground">All guides</a>
+      </div>
+      <PostList posts={posts} heading="h3" />
+    </section>
+  </div>
 </BaseLayout>

@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { PROVIDERS } from '@/lib/providers/catalog';
+import { SITE } from '@/lib/site';
+
+const title = 'About Keycheck: A Free AI API Key Tester';
+const description =
+  'What Keycheck does, how it handles your API key, what each test result means, and who built this free tool for testing AI provider API keys.';
+
+const schema = [
+  {
+    '@type': 'AboutPage',
+    name: title,
+    description,
+    url: new URL('/about/', Astro.site).href,
+    author: { '@type': 'Person', name: SITE.creator.name, url: SITE.creator.url },
+  },
+];
+---
+
+<BaseLayout title={title} description={description} schema={schema}>
+  <article class="prose mx-auto max-w-2xl">
+    <h1>About Keycheck</h1>
+    <p>
+      Keycheck answers one question: does this API key work? It supports {PROVIDERS.length} AI providers and tests each
+      one by sending a short, real message to a model you choose.
+    </p>
+
+    <h2>How your key is handled</h2>
+    <ul>
+      <li>Your key goes to this app’s server, which forwards it to the provider you picked.</li>
+      <li>It is not stored or logged.</li>
+      <li>It is cleared from the page when you switch providers or reload.</li>
+    </ul>
+    <p>
+      A server in the middle is needed because not every provider accepts requests straight from a browser. Treat any
+      online key tester, including this one, as a third party: for a high-value production key, prefer a{' '}
+      <a href="/blog/check-ai-api-key/">check from your own terminal</a>.
+    </p>
+
+    <h2>What the results mean</h2>
+    <table>
+      <thead>
+        <tr><th>Result</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Key is valid</td><td>The model answered.</td></tr>
+        <tr><td>Key rejected</td><td>The provider did not accept the key.</td></tr>
+        <tr><td>Request refused</td><td>Billing, permission or rate limit.</td></tr>
+        <tr><td>Could not verify</td><td>Wrong model, provider error or timeout. Says nothing about the key.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Who built it</h2>
+    <p>Keycheck is built by <a href={SITE.creator.url} rel="author noopener">{SITE.creator.name}</a>.</p>
+    <p>It is an independent tool, not affiliated with or endorsed by any of the providers listed.</p>
+  </article>
+</BaseLayout>
