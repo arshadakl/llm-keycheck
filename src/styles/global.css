@@ -83,3 +83,26 @@
     animation: none !important;
   }
 }
+
+/* Long-form text: blog posts, about page. */
+@layer components {
+  .prose {
+    @apply min-w-0 leading-7 break-words;
+
+    h1 { @apply mb-3 text-3xl leading-tight font-semibold tracking-tight text-balance; }
+    h2 { @apply mt-10 mb-3 text-xl font-semibold tracking-tight; }
+    h3 { @apply mt-6 mb-2 font-semibold; }
+    section > h2:first-child, > h2:first-child { @apply mt-0; }
+    p, ul, ol { @apply my-4; }
+    ul { @apply list-disc pl-5; }
+    ol { @apply list-decimal pl-5; }
+    li { @apply my-1; }
+    a { @apply text-ring underline underline-offset-4; }
+    code { @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.875em]; }
+    pre { @apply my-4 overflow-x-auto rounded-lg border p-4 text-sm leading-6; }
+    pre code { @apply bg-transparent p-0 text-[1em] break-normal; }
+    table { @apply my-4 block w-full overflow-x-auto text-sm; }
+    th, td { @apply border px-3 py-2 text-left align-top; }
+    th { @apply bg-muted font-medium; }
+  }
+}

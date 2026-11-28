@@ -1,0 +1,24 @@
+---
+import { postUrl, type Post } from '@/lib/blog';
+
+interface Props {
+  posts: Post[];
+  /** Heading level of each entry, to fit the surrounding outline. */
+  heading?: 'h2' | 'h3';
+}
+
+const { posts, heading: Heading = 'h2' } = Astro.props;
+---
+
+<ul class="panel divide-y overflow-hidden">
+  {
+    posts.map((post) => (
+      <li>
+        <a href={postUrl(post)} class="block p-4 hover:bg-accent sm:p-5">
+          <Heading class="font-medium">{post.data.title}</Heading>
+          <p class="mt-1 text-sm text-muted-foreground">{post.data.description}</p>
+        </a>
+      </li>
+    ))
+  }
+</ul>

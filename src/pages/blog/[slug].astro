@@ -1,0 +1,78 @@
+---
+import { render } from 'astro:content';
+import PostList from '@/components/site/PostList.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate, getPosts, postUrl, type Post } from '@/lib/blog';
+import { SITE } from '@/lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    // The next three posts in reading order, wrapping around.
+    props: { post, related: [1, 2, 3].map((step) => posts[(index + step) % posts.length]) },
+  }));
+}
+
+interface Props {
+  post: Post;
+  related: Post[];
+}
+
+const { post, related } = Astro.props;
+const { Content } = await render(post);
+const { title, description, pubDate, updatedDate = pubDate } = post.data;
+const url = new URL(postUrl(post), Astro.site).href;
+const author = { '@type': 'Person', name: SITE.creator.name, url: SITE.creator.url };
+
+const schema = [
+  {
+    '@type': 'BlogPosting',
+    headline: title,
+    description,
+    url,
+    mainEntityOfPage: url,
+    image: new URL(SITE.image, Astro.site).href,
+    datePublished: pubDate.toISOString(),
+    dateModified: updatedDate.toISOString(),
+    author,
+    publisher: author,
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Blog', item: new URL('/blog/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: title, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} type="article" schema={schema}>
+  <div class="mx-auto max-w-2xl">
+    <nav aria-label="Breadcrumb" class="mb-4 text-sm">
+      <a href="/blog/" class="text-muted-foreground hover:text-foreground">← All guides</a>
+    </nav>
+
+    <article class="prose">
+      <h1>{title}</h1>
+      <p class="text-sm text-muted-foreground">
+        Updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+      </p>
+      <Content />
+    </article>
+
+    <aside class="panel mt-10 p-5">
+      <p class="font-medium">Have a key to check?</p>
+      <p class="mt-1 text-sm text-muted-foreground">
+        <a href="/" class="text-foreground underline underline-offset-4">Test it in Keycheck</a>: load the models it can
+        reach and send one real message.
+      </p>
+    </aside>
+
+    <section class="mt-10" aria-labelledby="related">
+      <h2 id="related" class="mb-4 text-xl font-semibold tracking-tight">More guides</h2>
+      <PostList posts={related} heading="h3" />
+    </section>
+  </div>
+</BaseLayout>
